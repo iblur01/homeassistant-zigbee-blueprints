@@ -1,0 +1,87 @@
+blueprint:
+  name: EssentielB EB-SB-1B – Triggers génériques
+  description: >
+    Gère toutes les actions supportées par le bouton EssentielB EB-SB-1B via les triggers ZHA.
+    Configurez librement une action pour chaque type d’appui (simple, double, long, relâché).
+  domain: automation
+  input:
+    remote:
+      name: Bouton EssentielB
+      description: Choisissez le bouton EB-SB-1B
+      selector:
+        device:
+          integration: zha
+
+    action_short:
+      name: Action – Appui simple
+      description: Action exécutée sur appui simple
+      default: []
+      selector:
+        action: {}
+
+    action_double:
+      name: Action – Double appui
+      description: Action exécutée sur double clic
+      default: []
+      selector:
+        action: {}
+
+    action_long:
+      name: Action – Appui long
+      description: Action exécutée quand le bouton est maintenu
+      default: []
+      selector:
+        action: {}
+
+    action_release:
+      name: Action – Relâche après appui long
+      description: Action exécutée quand le bouton est relâché
+      default: []
+      selector:
+        action: {}
+
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - platform: device
+    device_id: !input remote
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    id: short
+
+  - platform: device
+    device_id: !input remote
+    domain: zha
+    type: remote_button_double_press
+    subtype: turn_on
+    id: double
+
+  - platform: device
+    device_id: !input remote
+    domain: zha
+    type: remote_button_long_press
+    subtype: turn_on
+    id: long
+
+  - platform: device
+    device_id: !input remote
+    domain: zha
+    type: remote_button_long_release
+    subtype: turn_on
+    id: release
+
+actions:
+  - choose:
+      - conditions: "{{ trigger.id == 'short' }}"
+        sequence: !input action_short
+
+      - conditions: "{{ trigger.id == 'double' }}"
+        sequence: !input action_double
+
+      - conditions: "{{ trigger.id == 'long' }}"
+        sequence: !input action_long
+
+      - conditions: "{{ trigger.id == 'release' }}"
+        sequence: !input action_release
